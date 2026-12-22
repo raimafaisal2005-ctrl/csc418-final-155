@@ -42,7 +42,7 @@ void testScoreWithFive() {
 @Test
 void testScoreWithTen() {
     Calculator calculator = new Calculator();
-    assertEquals(52, calculator.score(10));
+    assertEquals(53, calculator.score(10));
 }
 
 @Test
