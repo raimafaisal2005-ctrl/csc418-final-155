@@ -28,7 +28,34 @@ public class App {
         server.createContext("/multiply", ex -> calc(ex, "multiply"));
         server.createContext("/divide", ex -> calc(ex, "divide"));
         server.createContext("/metrics", App::metrics);
-        // TODO (R1): add the /score endpoint with your personal formula
+       server.createContext("/score", exchange -> {
+    String query = exchange.getRequestURI().getQuery();
+
+    if (query == null || !query.startsWith("x=")) {
+        String response = "Missing parameter: x";
+        exchange.sendResponseHeaders(400, response.length());
+        exchange.getResponseBody().write(response.getBytes());
+        exchange.close();
+        return;
+    }
+
+    try {
+        int x = Integer.parseInt(query.substring(2));
+        Calculator calculator = new Calculator();
+        int result = calculator.score(x);
+
+        String response = String.valueOf(result);
+        exchange.sendResponseHeaders(200, response.length());
+        exchange.getResponseBody().write(response.getBytes());
+
+    } catch (NumberFormatException e) {
+        String response = "Invalid number";
+        exchange.sendResponseHeaders(400, response.length());
+        exchange.getResponseBody().write(response.getBytes());
+    }
+
+    exchange.close();
+});
 
         server.start();
         System.out.println("ShopCalc running on port 8080");
